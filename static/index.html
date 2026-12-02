@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAE J1939 IDS // Vintage Telemetry Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-badge">SAE J1939 // CAN-BUS SECURITY</div>
+      <h1>DUAL-BRANCH INTRUSION DETECTOR</h1>
+      <p class="subtitle">Localhost Hybrid Autoencoder + Transport Protocol State Validation Workbench</p>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-section="sec-detector">01 // LIVE DETECTOR</button>
+        <button class="nav-tab" data-section="sec-flow">02 // PROJECT FLOW &amp; USE CASE</button>
+        <button class="nav-tab" data-section="sec-arch">03 // ARCHITECTURE &amp; MODELS</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== SECTION 1: LIVE DETECTOR ==================== -->
+    <section id="sec-detector" class="panel-section active">
+      <div class="detector-grid">
+        <!-- LEFT COLUMN: DEMO SIGNAL INJECTOR -->
+        <div class="card input-card">
+          <div class="card-head">
+            <h2>Demo Signal Injector</h2>
+            <span class="pill pumpkin">WI-FI + DIRECT TEST</span>
+          </div>
+          <p class="hint">Pick any normal or attack J1939 scenario below, or stream live telemetry and keypad triggers directly from your ESP32 over Wi-Fi.</p>
+
+          <label class="field-label" for="scenario-select">SCENARIO PRESET</label>
+          <select id="scenario-select" class="vintage-select"></select>
+
+          <div class="quick-grid" id="quick-scenarios"></div>
+
+          <button id="btn-run-demo" class="btn-primary full-width">
+            INJECT SIGNAL &amp; RUN DETECTION
+          </button>
+        </div>
+
+        <!-- RIGHT COLUMN: VERDICT & TELEMETRY -->
+        <div class="card output-card">
+          <div class="card-head">
+            <h2>Detection Instrument Readout</h2>
+            <span class="pill oat" id="latency-pill">-- ms</span>
+          </div>
+
+          <div id="verdict-banner" class="verdict-banner idle">
+            <div class="verdict-kicker" id="verdict-source">AWAITING CAN BUS SIGNAL</div>
+            <div class="verdict-main" id="verdict-text">STANDBY</div>
+            <div class="verdict-sub" id="verdict-family">Inject a demo signal or send live ESP32 Wi-Fi frames to inspect.</div>
+          </div>
+
+          <div class="serial-telemetry" style="margin-bottom: 16px;">
+            <span>TP RULE TRACKER: <strong id="m-tp">CLEAN</strong></span>
+            <span>FRAMES ANALYZED: <strong id="m-frames">0</strong></span>
+          </div>
+
+          <div id="tp-reasons-box" class="reasons-box hidden">
+            <div class="field-label">J1939 TRANSPORT PROTOCOL VIOLATIONS</div>
+            <ul id="tp-reasons-list"></ul>
+          </div>
+
+          <div class="table-wrap">
+            <div class="field-label">LATEST INSPECTED CAN FRAMES</div>
+            <table class="frame-table">
+              <thead>
+                <tr>
+                  <th>TIME (us)</th>
+                  <th>CAN ID</th>
+                  <th>PGN</th>
+                  <th>SA→DA</th>
+                  <th>PAYLOAD (HEX)</th>
+                </tr>
+              </thead>
+              <tbody id="frame-tbody">
+                <tr><td colspan="5" class="empty-cell">No frames captured yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: PROJECT FLOW & USE CASE ==================== -->
+    <section id="sec-flow" class="panel-section">
+      <div class="card vehicle-card">
+        <div class="card-head">
+          <h2>Heavy-Duty Vehicle SAE J1939 Bus Topology</h2>
+          <span class="pill pumpkin">250 KBPS // 29-BIT CAN</span>
+        </div>
+        <p class="hint">In-vehicle deployment schematic showing Electronic Control Units (ECUs) linked across the SAE J1939 backbone, monitored in real time by the Wi-Fi ESP32 telemetry gateway and Dual-Branch IDS.</p>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 980 310" class="vehicle-svg" role="img" aria-label="Heavy Vehicle SAE J1939 CAN Bus Outline">
+            <line x1="25" y1="268" x2="955" y2="268" stroke="#231513" stroke-width="3" />
+            <line x1="25" y1="276" x2="955" y2="276" stroke="#D96923" stroke-width="1.5" stroke-dasharray="10 8" />
+
+            <!-- Trailer / Cargo Body -->
+            <rect x="40" y="42" width="545" height="172" rx="6" fill="#FAF3E3" stroke="#231513" stroke-width="3.5" />
+            <line x1="40" y1="84" x2="585" y2="84" stroke="#E5D5B5" stroke-width="2" />
+            <line x1="40" y1="184" x2="585" y2="184" stroke="#E5D5B5" stroke-width="2" />
+            <text x="58" y="69" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#6A534B">TRAILER / AUXILIARY BUS SEGMENT // PGN 0xFECA · 0xEC00 · 0xEB00</text>
+
+            <!-- Hitch / Coupling -->
+            <rect x="585" y="182" width="38" height="18" fill="#5A1422" stroke="#231513" stroke-width="2.5" />
+
+            <!-- Tractor Cab -->
+            <path d="M 620 214 L 620 66 Q 620 50 636 50 L 762 50 Q 778 50 788 64 L 826 116 L 912 132 Q 928 136 928 154 L 928 214 Z"
+                  fill="#F3EAD6" stroke="#231513" stroke-width="3.5" stroke-linejoin="round" />
+
+            <!-- Cab Windows -->
+            <path d="M 712 66 L 768 66 L 806 116 L 712 116 Z" fill="#E5D5B5" stroke="#231513" stroke-width="2.5" />
+            <rect x="640" y="66" width="58" height="50" rx="3" fill="#E5D5B5" stroke="#231513" stroke-width="2.5" />
+
+            <!-- Exhaust & Grille -->
+            <rect x="604" y="34" width="12" height="120" rx="4" fill="#6A534B" stroke="#231513" stroke-width="2.5" />
+            <rect x="910" y="148" width="18" height="44" fill="#5A1422" stroke="#231513" stroke-width="2" />
+            <rect x="920" y="196" width="14" height="14" fill="#D96923" stroke="#231513" stroke-width="2" />
+
+            <!-- Chassis -->
+            <rect x="54" y="214" width="874" height="16" fill="#231513" />
+
+            <!-- Wheels -->
+            <g fill="#231513" stroke="#FAF3E3" stroke-width="2.5">
+              <circle cx="135" cy="242" r="28" /><circle cx="135" cy="242" r="12" fill="#E5D5B5" stroke="#231513" />
+              <circle cx="205" cy="242" r="28" /><circle cx="205" cy="242" r="12" fill="#E5D5B5" stroke="#231513" />
+              <circle cx="672" cy="242" r="28" /><circle cx="672" cy="242" r="12" fill="#E5D5B5" stroke="#231513" />
+              <circle cx="858" cy="242" r="28" /><circle cx="858" cy="242" r="12" fill="#E5D5B5" stroke="#231513" />
+            </g>
+
+            <!-- J1939 CAN Backbone -->
+            <line x1="120" y1="150" x2="875" y2="150" stroke="#D96923" stroke-width="5" />
+            <line x1="120" y1="150" x2="875" y2="150" stroke="#5A1422" stroke-width="2" stroke-dasharray="8 6" />
+
+            <!-- ECU Nodes -->
+            <rect x="75" y="106" width="136" height="58" rx="4" fill="#FAF3E3" stroke="#231513" stroke-width="2.5" />
+            <text x="143" y="128" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#5A1422">BRAKE ECU (EBC1)</text>
+            <text x="143" y="145" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6A534B">SA: 0x0B | PGN F001</text>
+            <circle cx="143" cy="164" r="5" fill="#D96923" stroke="#231513" stroke-width="2" />
+
+            <rect x="255" y="100" width="152" height="68" rx="4" fill="#FCE6D2" stroke="#231513" stroke-width="2.5" />
+            <text x="331" y="121" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#5A1422">ESP32 WI-FI NODE</text>
+            <text x="331" y="137" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#231513">POT (RPM) + KEYPAD</text>
+            <text x="331" y="153" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#B22424">HTTP POST → PORT 8000</text>
+            <circle cx="331" cy="168" r="5" fill="#B22424" stroke="#231513" stroke-width="2" />
+
+            <rect x="440" y="98" width="128" height="70" rx="4" fill="#5A1422" stroke="#231513" stroke-width="2.5" />
+            <text x="504" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#F3EAD6">DUAL-BRANCH IDS</text>
+            <text x="504" y="137" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#F2B588">AE + TP TRACKER</text>
+            <text x="504" y="153" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#F3EAD6">F1: 98.86%</text>
+            <circle cx="504" cy="168" r="5" fill="#28593A" stroke="#FAF3E3" stroke-width="2" />
+
+            <rect x="646" y="130" width="112" height="52" rx="4" fill="#FAF3E3" stroke="#231513" stroke-width="2.5" />
+            <text x="702" y="151" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#5A1422">DASH CLUSTER</text>
+            <text x="702" y="167" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#6A534B">SA: 0x17 | FE6C</text>
+
+            <rect x="786" y="132" width="114" height="56" rx="4" fill="#D96923" stroke="#231513" stroke-width="2.5" />
+            <text x="843" y="153" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#231513">ENGINE (EEC1)</text>
+            <text x="843" y="169" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#FAF3E3">PGN 0xF004 · SPN 190</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card flow-card">
+        <div class="card-head">
+          <h2>System Architecture &amp; Pipeline Flow</h2>
+          <span class="pill burgundy">2-STAGE HYBRID IDS</span>
+        </div>
+
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="step-num">01</div>
+            <h3>CAN &amp; Wi-Fi Acquisition</h3>
+            <p>Captures 29-bit extended SAE J1939 frames at microsecond precision from heavy-vehicle ECUs or ESP32 Wi-Fi telemetry nodes.</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="step-num">02</div>
+            <h3>Protocol Feature Windowing</h3>
+            <p>Extracts 6 categorical IDs (PGN, SA, DA, Priority, TP.CM), 8 protocol flags, and 7 timing/entropy signals into 32-frame windows.</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="step-num">03</div>
+            <h3>Dual-Branch Autoencoder</h3>
+            <p>MLP branch encodes structured protocol fields while Self-Attention models temporal dynamics. Trained on normal traffic only.</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="step-num">04</div>
+            <h3>TP Tracker + Classifier</h3>
+            <p>Fuses reconstruction error with deterministic J1939 TP state rules (98.86% F1, 1.33% FPR), then Stage 2 classifies attack families.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="usecase-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Primary Use Case: Heavy-Duty &amp; Commercial Fleets</h3>
+            <span class="pill pumpkin">REAL-WORLD</span>
+          </div>
+          <ul class="vintage-list">
+            <li><strong>Commercial Trucks &amp; Agricultural Tractors:</strong> Monitors SAE J1939 engine, transmission, and braking buses against DoS floods (Request Overload, OOM via BAM/RTS).</li>
+            <li><strong>Zero-Day Sparse Attack Defense:</strong> Catches single-frame Transport Protocol exploits (Malicious RTS, Orphan DT Overwrite) without needing prior attack signatures.</li>
+            <li><strong>Edge-Ready Footprint:</strong> At ~1.7 MB, the dual-branch detector runs locally on gateways, diagnostic laptops, or embedded Linux nodes with millisecond latency.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Benchmarked Performance (20-Epoch GPU)</h3>
+            <span class="pill red">VERIFIED</span>
+          </div>
+          <table class="frame-table">
+            <thead>
+              <tr>
+                <th>MODEL</th>
+                <th>PRECISION</th>
+                <th>RECALL</th>
+                <th>F1-SCORE</th>
+                <th>FPR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td><strong>Dual-Branch (Proposed)</strong></td>
+                <td><strong>0.9887</strong></td>
+                <td>0.9886</td>
+                <td><strong>0.9886</strong></td>
+                <td><strong>1.33%</strong></td>
+              </tr>
+              <tr>
+                <td>Bi-LSTM</td>
+                <td>0.9867</td>
+                <td>0.9892</td>
+                <td>0.9880</td>
+                <td>1.57%</td>
+              </tr>
+              <tr>
+                <td>CNN + Self-Attention</td>
+                <td>0.9868</td>
+                <td>0.9887</td>
+                <td>0.9878</td>
+                <td>1.55%</td>
+              </tr>
+              <tr>
+                <td>1D-CNN</td>
+                <td>0.9864</td>
+                <td>0.9886</td>
+                <td>0.9875</td>
+                <td>1.60%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: HYBRID ARCHITECTURE & COMPARATIVE MODELS ==================== -->
+    <section id="sec-arch" class="panel-section">
+      <div class="card flow-card">
+        <div class="card-head">
+          <h2>Proposed Hybrid Architecture vs. Comparative CNN Baseline</h2>
+          <span class="pill burgundy">DEEP LEARNING DESIGN</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 980 300" class="arch-svg" role="img" aria-label="Dual-Branch MLP and Self-Attention vs 1D-CNN and Self-Attention Architecture">
+            <!-- Left Panel: Proposed Dual-Branch -->
+            <rect x="14" y="14" width="540" height="272" rx="6" fill="#FAF3E3" stroke="#231513" stroke-width="2.5" />
+            <rect x="14" y="14" width="540" height="32" rx="4" fill="#5A1422" />
+            <text x="284" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#F3EAD6">PROPOSED: DUAL-BRANCH MLP + SELF-ATTENTION AUTOENCODER</text>
+
+            <rect x="30" y="122" width="96" height="64" rx="4" fill="#E5D5B5" stroke="#231513" stroke-width="2" />
+            <text x="78" y="148" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#231513">32-FRAME</text>
+            <text x="78" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5A1422">J1939 WINDOW</text>
+
+            <path d="M 126 144 L 156 96 L 172 96" fill="none" stroke="#231513" stroke-width="2" />
+            <path d="M 126 164 L 156 212 L 172 212" fill="none" stroke="#231513" stroke-width="2" />
+
+            <rect x="172" y="64" width="166" height="66" rx="4" fill="#FCE6D2" stroke="#231513" stroke-width="2" />
+            <text x="255" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#5A1422">BRANCH 1: PROTOCOL MLP</text>
+            <text x="255" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#231513">Cat Embeddings (PGN/SA/TP)</text>
+            <text x="255" y="115" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#6A534B">+ Structured Flags</text>
+
+            <rect x="172" y="178" width="166" height="66" rx="4" fill="#F3EAD6" stroke="#231513" stroke-width="2" />
+            <text x="255" y="198" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#5A1422">BRANCH 2: SELF-ATTENTION</text>
+            <text x="255" y="214" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#231513">Linear Proj + Pos Encoding</text>
+            <text x="255" y="229" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#6A534B">IAT, Freq &amp; Entropy</text>
+
+            <path d="M 338 96 L 364 142 L 380 142" fill="none" stroke="#231513" stroke-width="2" />
+            <path d="M 338 212 L 364 166 L 380 166" fill="none" stroke="#231513" stroke-width="2" />
+
+            <rect x="380" y="102" width="156" height="104" rx="4" fill="#D96923" stroke="#231513" stroke-width="2" />
+            <text x="458" y="126" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#231513">FEATURE FUSION</text>
+            <text x="458" y="144" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#FAF3E3">+ SHARED DECODER</text>
+            <line x1="394" y1="156" x2="522" y2="156" stroke="#231513" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="458" y="174" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#231513">RECON ERROR + TP RULES</text>
+            <text x="458" y="191" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#FAF3E3">→ ANOMALY VERDICT</text>
+
+            <!-- Right Panel: Comparative CNN + Self-Attention -->
+            <rect x="576" y="14" width="390" height="272" rx="6" fill="#FAF3E3" stroke="#231513" stroke-width="2.5" />
+            <rect x="576" y="14" width="390" height="32" rx="4" fill="#6A534B" />
+            <text x="771" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#F3EAD6">COMPARATIVE: SEQUENTIAL 1D-CNN + ATTENTION</text>
+
+            <rect x="616" y="64" width="310" height="44" rx="4" fill="#E5D5B5" stroke="#231513" stroke-width="2" />
+            <text x="771" y="90" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#231513">1. 1D-CNN LAYERS (LOCAL TEMPORAL PATTERNS)</text>
+
+            <line x1="771" y1="108" x2="771" y2="132" stroke="#231513" stroke-width="2" />
+
+            <rect x="616" y="132" width="310" height="44" rx="4" fill="#F3EAD6" stroke="#231513" stroke-width="2" />
+            <text x="771" y="158" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#5A1422">2. LIGHTWEIGHT SELF-ATTENTION BLOCK</text>
+
+            <line x1="771" y1="176" x2="771" y2="200" stroke="#231513" stroke-width="2" />
+
+            <rect x="616" y="200" width="310" height="54" rx="4" fill="#B22424" stroke="#231513" stroke-width="2" />
+            <text x="771" y="222" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#FAF3E3">3. DECODER &amp; ANOMALY SCORING</text>
+            <text x="771" y="240" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#F2B588">Sequential Local → Global Extraction</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="arch-grid">
+        <article class="card arch-card">
+          <div class="card-head">
+            <h3>A. J1939 Traffic Representation</h3>
+            <span class="pill oat">FEATURE STREAM</span>
+          </div>
+          <p>The incoming SAE J1939 CAN frames are processed using a protocol-aware streaming feature extraction mechanism. The extracted information includes identifier-related characteristics, such as Parameter Group Number (PGN), source address, priority and destination address, along with payload statistics, message transmission intervals and transport-protocol indicators.</p>
+          <p>The extracted features are organized into fixed-length traffic windows to preserve temporal relationships between consecutive CAN frames. Categorical protocol attributes are represented using appropriate categorical encoding or embedding techniques, while numerical features are normalized using parameters derived exclusively from the training dataset.</p>
+        </article>
+
+        <article class="card arch-card">
+          <div class="card-head">
+            <h3>B. Proposed Dual-Branch MLP &amp; Self-Attention Autoencoder</h3>
+            <span class="pill pumpkin">PROPOSED</span>
+          </div>
+          <p>A dual-branch neural architecture is proposed to learn structured J1939 protocol characteristics and temporal traffic dependencies through separate processing paths.</p>
+          <p>The first branch employs a Multilayer Perceptron (MLP) to process structured protocol-related features, including PGN, source address, priority, payload characteristics and transport-protocol indicators. Categorical attributes are represented using embedding layers before being processed by the MLP. The resulting per-frame representations are aggregated to obtain a window-level protocol representation.</p>
+          <p>The second branch employs a lightweight self-attention mechanism to learn temporal relationships between successive CAN frames. The temporal input includes frame-order information, inter-arrival intervals, message frequency and other time-dependent features. A linear projection maps the input features into a lower-dimensional embedding space, followed by positional or timestamp encoding. A compact self-attention block is then applied to capture relationships between different positions in the traffic window.</p>
+          <p>The representations generated by both branches are combined through a feature-fusion operation. The fused representation is provided to a shared decoder to reconstruct the corresponding input features. The reconstruction error is used as an anomaly indicator, where deviations from learned normal traffic representations may indicate suspicious behaviour.</p>
+        </article>
+
+        <article class="card arch-card">
+          <div class="card-head">
+            <h3>C. Comparative CNN &amp; Self-Attention Architecture</h3>
+            <span class="pill burgundy">BASELINE</span>
+          </div>
+          <p>To evaluate the effectiveness of the proposed parallel feature-processing approach, a second hybrid architecture combining one-dimensional Convolutional Neural Networks (1D CNN) and self-attention is considered.</p>
+          <p>In this architecture, the input traffic window is initially processed by one-dimensional convolutional layers to extract local temporal patterns from neighbouring CAN frames. The resulting feature sequence is subsequently processed by a lightweight self-attention block to learn relationships between temporally separated representations.</p>
+          <p>The resulting representation is passed through a decoder for feature reconstruction and anomaly-score calculation. Unlike the proposed dual-branch architecture, which separately processes structured protocol features and temporal information, the CNN-based architecture performs sequential local and longer-range temporal feature extraction.</p>
+        </article>
+
+        <article class="card arch-card">
+          <div class="card-head">
+            <h3>D. Anomaly Detection</h3>
+            <span class="pill red">HYBRID FUSION</span>
+          </div>
+          <p>Both architectures are trained using normal J1939 traffic to learn representations of expected communication behaviour. During inference, reconstruction errors are calculated by comparing the original input features with their reconstructed representations.</p>
+          <p>Numerical features are evaluated using an appropriate numerical reconstruction loss, while categorical features are evaluated using categorical reconstruction loss. The resulting reconstruction score is compared against a threshold calibrated using normal validation traffic.</p>
+          <p>Traffic exceeding the calibrated threshold is flagged as anomalous. The anomaly-detection output is subsequently integrated with the J1939 Transport Protocol state-validation module to identify protocol-level violations, including invalid control-message transitions, unexpected data-transfer sequences and abnormal session behaviour.</p>
+        </article>
+      </div>
+
+      <article class="card arch-card" style="margin-top: 24px;">
+        <div class="card-head">
+          <h3>E. Comparative Evaluation</h3>
+          <span class="pill burgundy">ABLATION &amp; METRICS</span>
+        </div>
+        <p>The proposed MLP and self-attention architecture is evaluated against the CNN and self-attention architecture under identical dataset partitioning, feature preprocessing and anomaly-threshold calibration procedures. Additional MLP and CNN autoencoder baselines may be used to identify the individual contributions of the respective feature-extraction mechanisms.</p>
+        <p>The evaluation considers precision, recall, F1-score, false-positive rate, inference latency, model size, parameter count and memory consumption. Further ablation experiments investigate the contribution of the protocol-feature branch, temporal attention mechanism and J1939 Transport Protocol validation module.</p>
+        <p>The objective is to determine whether separate processing of protocol and temporal information provides a measurable advantage over hierarchical convolutional and attention-based temporal feature extraction for SAE J1939 intrusion detection.</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

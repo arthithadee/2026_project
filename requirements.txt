@@ -1,0 +1,6 @@
+﻿fastapi>=0.111.0
+uvicorn>=0.30.0
+numpy>=1.26.0
+keras>=3.0.0
+tensorflow-cpu>=2.16.0
+scikit-learn>=1.4.0
